@@ -15,7 +15,7 @@
 ```
         _____
      __|_____|__
-    '-._______.-'     portmole 0.2.0
+    '-._______.-'     portmole 0.2.1
  .-.  / o   o \       A tiny (and pretty) program for viewing + killing ports.
 (   )=(  (_)  )=
  '-'\  \  v  /        2 listening on the network, 2 local only
