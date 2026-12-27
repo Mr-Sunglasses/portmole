@@ -5,11 +5,12 @@ edition = "2024"
 rust-version = "1.95"
 description = "A tiny (and pretty) program for viewing + killing ports."
 authors = ["Kanishk Pachauri <itskanishkp.py@gmail.com>"]
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/Mr-Sunglasses/portmole"
 readme = "README.md"
 keywords = ["ports", "network", "process", "kill", "tui"]
 categories = ["command-line-utilities", "network-programming"]
-exclude = [".github/", "artwork/", "docs/", "install.sh", "tests/install.sh"]
+include = ["/src/", "/tests/cli.rs", "/README.md", "/LICENSE-*"]
 
 [[bin]]
 name = "mole"
