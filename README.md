@@ -1,11 +1,69 @@
-# portmole
+<p align="center">
+    <img src="artwork/logo.png" alt="A mole with a cowboy hat and a magnifying glass" width="280">
+</p>
 
-[![GitHub issues](https://img.shields.io/github/issues/Mr-Sunglasses/portmole)](https://github.com/Mr-Sunglasses/portmole)
-[![GitHub forks](https://img.shields.io/github/forks/Mr-Sunglasses/portmole)](https://github.com/Mr-Sunglasses/portmole/network)
-[![GitHub stars](https://img.shields.io/github/stars/Mr-Sunglasses/portmole)](https://github.com/Mr-Sunglasses/portmole)
-[![GitHub license](https://img.shields.io/github/license/Mr-Sunglasses/portmole)](https://github.com/Mr-Sunglasses/portmole/blob/main/LICENSE)
-[![Open Source Love svg1](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/ellerbrock/open-source-badges/) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com) ![contributions welcome](https://img.shields.io/static/v1.svg?label=Contributions&message=Welcome&color=0059b3&style=flat-square) ![GitHub contributors](https://img.shields.io/github/contributors-anon/Mr-Sunglasses/portmole)
+<h1 align="center">portmole</h1>
+
+<p align="center">A tiny (and pretty) program for viewing + killing ports.</p>
 
 <p align="center">
-    <img src="artwork/logo.png">
+    <a href="https://github.com/Mr-Sunglasses/portmole/actions/workflows/ci.yml"><img src="https://github.com/Mr-Sunglasses/portmole/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+    <a href="https://github.com/Mr-Sunglasses/portmole/releases"><img src="https://img.shields.io/github/v/release/Mr-Sunglasses/portmole" alt="Latest release"></a>
+    <a href="https://github.com/Mr-Sunglasses/portmole/issues"><img src="https://img.shields.io/github/issues/Mr-Sunglasses/portmole" alt="Open issues"></a>
 </p>
+
+```
+╭ Occupied Ports 4 ──────────────────────────────────────────── TCP+UDP · by port ╮
+│PORT▾  PROTO   ADDRESS    PID    PROCESS    USER   COMMAND                       │
+│3000   TCP     0.0.0.0    48213  node       mole   node server.js                │
+│5353   UDP     0.0.0.0    -      -          avahi  -                             │
+│5432   TCP     127.0.0.1  1201   postgres   mole   postgres -D /srv/data         │
+│8000   TCP     127.0.0.1  50977  python3    mole   python3 -m http.server        │
+╰─────────────────────────────────────────────────────────────────────────────────╯
+ 0.0.0.0:3000 listening on the network  node server.js
+ x kill  / filter  s sort  p protocol  ? help  q quit
+```
+
+- **Sees every port:** TCP and UDP, IPv4 and IPv6. On Linux that includes ports held by other users.
+- **Kills safely:** asks first, shows what else the process is serving, and tells you if it refuses to exit.
+- **Self-contained:** one small binary that reads the system's socket table directly, no `lsof` needed.
+- **Scriptable:** plain tables, JSON and meaningful exit codes.
+
+## Install
+
+On Linux and macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/install.sh | sh
+```
+
+This verifies the download's checksum and installs to `~/.local/bin`, without `sudo`. For Windows,
+building from source and other options, see [Installation](docs/installation.md).
+
+## Use
+
+```sh
+portmole                    # interactive view of all occupied ports
+portmole node               # the same, filtered to "node"
+
+portmole list               # print a table
+portmole list 3000 8000-8100
+portmole list --tcp --json
+
+portmole kill 3000          # ask whatever is on port 3000 to exit
+portmole kill 3000 --yes    # without confirmation
+portmole kill 3000 --force  # kill it immediately
+```
+
+In the interactive view, press `x` to kill, `/` to filter and `?` for all keys.
+
+## Documentation
+
+- [Installation](docs/installation.md): all install options, updating and uninstalling
+- [Usage](docs/usage.md): keys, commands, JSON output and exit codes
+- [Troubleshooting](docs/troubleshooting.md): missing processes, permissions, stubborn processes
+- [Development](docs/development.md): building, testing, code layout and releasing
+
+## Contributing
+
+Issues and pull requests are welcome. [Development](docs/development.md) explains how to get started.
