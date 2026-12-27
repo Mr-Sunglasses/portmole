@@ -88,10 +88,10 @@ impl Scanner {
         );
         self.system.process(pid).is_some_and(|process| {
             process.start_time() == target.start_time
-                && !matches!(
-                    process.status(),
-                    ProcessStatus::Zombie | ProcessStatus::Dead
-                )
+                && match process.status() {
+                    ProcessStatus::Zombie | ProcessStatus::Dead => has_live_threads(target.pid),
+                    _ => true,
+                }
         })
     }
 
@@ -106,6 +106,18 @@ impl Scanner {
         }
         true
     }
+}
+
+/// On Linux, a process looks like a zombie as soon as its main thread is gone,
+/// but the remaining threads keep its ports open until they exit too.
+#[cfg(target_os = "linux")]
+fn has_live_threads(pid: u32) -> bool {
+    std::fs::read_dir(format!("/proc/{pid}/task")).is_ok_and(|threads| threads.count() > 1)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn has_live_threads(_pid: u32) -> bool {
+    false
 }
 
 #[cfg(test)]

@@ -33,6 +33,11 @@ fn victim_process() {
     if env::var_os("PORTMOLE_VICTIM").is_none() {
         return;
     }
+    // Many threads take a moment to tear down, which catches portmole reporting
+    // the process as gone when only its main thread is.
+    for _ in 0..64 {
+        thread::spawn(|| thread::sleep(Duration::from_secs(30)));
+    }
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     println!("\nport={}", listener.local_addr().unwrap().port());
     thread::sleep(Duration::from_secs(30));
