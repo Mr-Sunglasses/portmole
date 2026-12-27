@@ -11,6 +11,7 @@ use ratatui::{
 
 use crate::{
     kill::{GRACE_PERIOD, Target},
+    logo::{self, Mood},
     ports::{PortEntry, ProtocolFilter, Scanner},
     ui,
 };
@@ -94,10 +95,14 @@ pub struct App {
     pub status: Option<Status>,
     /// A process we signalled and are waiting on.
     dying: Option<(Target, Instant)>,
+    /// Set by `ui`, because there is nothing to animate without the logo.
+    pub logo_visible: bool,
+    /// When the animation started, unless it is turned off.
+    animation: Option<Instant>,
 }
 
 impl App {
-    pub fn new(filter: String, protocol: ProtocolFilter) -> Self {
+    pub fn new(filter: String, protocol: ProtocolFilter, animate: bool) -> Self {
         Self {
             entries: Vec::new(),
             visible: Vec::new(),
@@ -108,6 +113,8 @@ impl App {
             mode: Mode::Normal,
             status: None,
             dying: None,
+            logo_visible: false,
+            animation: animate.then(Instant::now),
         }
     }
 
@@ -132,6 +139,11 @@ impl App {
             let mut timeout = interval.saturating_sub(last_scan.elapsed());
             if self.dying.is_some() {
                 timeout = timeout.min(KILL_POLL);
+            }
+            if self.logo_visible
+                && let Some(elapsed) = self.animation_time()
+            {
+                timeout = timeout.min(logo::until_next_frame(elapsed));
             }
             let mut refresh = false;
             if event::poll(timeout)?
@@ -212,6 +224,19 @@ impl App {
 
     pub fn selected(&self) -> Option<&PortEntry> {
         self.visible.get(self.table.selected()?)
+    }
+
+    pub fn animation_time(&self) -> Option<Duration> {
+        self.animation.map(|started| started.elapsed())
+    }
+
+    pub fn mood(&self) -> Mood {
+        match &self.status {
+            _ if self.dying.is_some() => Mood::Busy,
+            Some(status) if status.level == Level::Success => Mood::Happy,
+            Some(status) if status.level == Level::Error => Mood::Upset,
+            _ => Mood::Idle,
+        }
     }
 
     pub fn total(&self) -> usize {
@@ -365,7 +390,7 @@ pub mod tests {
     use crate::ports::{Protocol, tests::entry};
 
     pub fn app() -> App {
-        let mut app = App::new(String::new(), ProtocolFilter::All);
+        let mut app = App::new(String::new(), ProtocolFilter::All, false);
         let mut dns = entry(5353, "avahi", 9);
         dns.protocol = Protocol::Udp;
         app.set_entries(vec![
@@ -460,6 +485,7 @@ pub mod tests {
         app.set_entries(vec![hidden]);
         assert_eq!(press(&mut app, "x"), Action::None);
         assert_eq!(app.mode, Mode::Normal);
+        assert_eq!(app.mood(), Mood::Upset);
         assert_eq!(app.status.unwrap().level, Level::Error);
     }
 }

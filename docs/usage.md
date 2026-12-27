@@ -5,7 +5,7 @@
 ## Interactive view
 
 ```sh
-mole [FILTER]... [--tcp | --udp] [--interval SECONDS]
+mole [FILTER]... [--tcp | --udp] [--interval SECONDS] [--no-animation]
 ```
 
 Shows all listening TCP ports and bound UDP ports, and refreshes every 2 seconds unless
@@ -34,6 +34,8 @@ An address in green can only be reached from your own machine. One in yellow lis
 although a firewall may still block it.
 
 The mole at the top needs a terminal of at least 60×22; in smaller ones, the ports get its space.
+It digs while a process is shutting down, and its face shows how that went. `--no-animation` keeps
+it still, which also saves traffic on a slow SSH connection.
 
 ## `mole list`
 
