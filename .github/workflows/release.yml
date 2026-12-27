@@ -170,7 +170,11 @@ jobs:
           path: dist
           merge-multiple: true
       - run: cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+      # The release already exists if the tag was created on GitHub's release page.
+      - run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

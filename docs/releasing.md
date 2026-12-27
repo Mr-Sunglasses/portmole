@@ -10,6 +10,9 @@
    git push origin v0.2.0
    ```
 
+   Creating the release and its tag on GitHub's release page works too. The files appear there once
+   the workflow is done, after about five minutes.
+
 The [release workflow](../.github/workflows/release.yml) then tests and builds every platform,
 test-installs the npm and pip packages, and publishes to:
 
