@@ -1,15 +1,22 @@
-# Push a tag like v0.2.0 to build and publish a release. Pull requests that change
-# how releases are built only build them.
+# Push a tag like v0.2.0 to build and publish a release, see docs/releasing.md.
+# Pull requests that change the packaging do everything except publish.
 name: Release
 
 on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [.github/workflows/release.yml, Cargo.toml]
+    paths:
+      - .github/workflows/release.yml
+      - Cargo.toml
+      - npm/**
+      - pyproject.toml
 
 permissions:
   contents: read
+
+env:
+  MATURIN_VERSION: 1.17.1
 
 jobs:
   build:
@@ -17,17 +24,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
-          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
-          - { target: x86_64-apple-darwin, os: macos-latest }
-          - { target: aarch64-apple-darwin, os: macos-latest }
-          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+          # Static binaries run on glibc and musl alike, so the wheels say both.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            wheel: --compatibility manylinux2014 musllinux_1_2
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+            wheel: --compatibility manylinux2014 musllinux_1_2
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
+      WHEEL_FLAGS: ${{ matrix.wheel }}
     steps:
       - uses: actions/checkout@v7
       - name: Check that the tag matches Cargo.toml
@@ -38,11 +54,18 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
             exit 1
           fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "maturin==$MATURIN_VERSION"
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: rustup target add "$TARGET"
       - run: cargo test --locked
-      - run: cargo build --locked --release --target "$TARGET"
-      - name: Package
+      - name: Build the binary and wrap it in a wheel
+        run: |
+          # shellcheck disable=SC2086 # several flags
+          maturin build --locked --release --target "$TARGET" --out wheels $WHEEL_FLAGS
+      - name: Archive the same binary
         run: |
           mkdir dist
           if [ "$RUNNER_OS" = Windows ]; then
@@ -52,12 +75,90 @@ jobs:
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.target }}
+          name: archive-${{ matrix.target }}
           path: dist/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheel-${{ matrix.target }}
+          path: wheels/*
+          if-no-files-found: error
 
-  publish:
+  package:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "maturin==$MATURIN_VERSION"
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: archive-*
+          path: archives
+          merge-multiple: true
+      - name: Package for npm
+        run: |
+          npm/build.sh archives npm-package
+          mkdir npm-dist
+          cd npm-package
+          npm pack --pack-destination ../npm-dist
+      - name: Package the source for pip
+        run: maturin sdist --out sdist
+      - name: Check the crate
+        run: cargo package --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm
+          path: npm-dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheel-sdist
+          path: sdist/*
+          if-no-files-found: error
+
+  # Installs the packages the way users will.
+  verify:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm
+          path: npm
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheel-*
+          path: wheels
+          merge-multiple: true
+      - name: npm
+        run: |
+          npm install -g ./npm/*.tgz
+          mole --version
+          npm uninstall -g portmole-cli
+      - name: pip
+        run: |
+          pip install --no-index --only-binary :all: --find-links wheels portmole
+          mole --version
+
+  github:
+    needs: verify
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
@@ -65,6 +166,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
+          pattern: "{archive-*,npm}"
           path: dist
           merge-multiple: true
       - run: cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
@@ -72,3 +174,52 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+
+  # The registries trust this workflow through OpenID Connect, so there are no
+  # tokens to store. Each one is turned on with a repository variable.
+  pypi:
+    needs: verify
+    if: github.event_name == 'push' && vars.PUBLISH_PYPI == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  crates-io:
+    needs: verify
+    if: github.event_name == 'push' && vars.PUBLISH_CRATES_IO == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - run: cargo publish --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  npm:
+    needs: verify
+    if: github.event_name == 'push' && vars.PUBLISH_NPM == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm
+          path: npm
+      - run: npm publish ./npm/*.tgz

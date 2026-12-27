@@ -30,13 +30,13 @@ detect_target() {
     case "$arch" in
         x86_64 | amd64) arch=x86_64 ;;
         aarch64 | arm64) arch=aarch64 ;;
-        *) fail "no prebuilt binary for $arch, install with: cargo install --git $REPO_URL" ;;
+        *) fail "no prebuilt binary for $arch, install with: cargo install --locked portmole" ;;
     esac
     case "$os" in
         Linux) echo "$arch-unknown-linux-musl" ;;
         Darwin) echo "$arch-apple-darwin" ;;
         MINGW* | MSYS* | CYGWIN*) fail "on Windows, download the zip from $REPO_URL/releases" ;;
-        *) fail "no prebuilt binary for $os, install with: cargo install --git $REPO_URL" ;;
+        *) fail "no prebuilt binary for $os, install with: cargo install --locked portmole" ;;
     esac
 }
 

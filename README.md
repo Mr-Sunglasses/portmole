@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="artwork/logo.png" alt="A mole with a cowboy hat and a magnifying glass" width="280">
+    <img src="https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/artwork/logo.png" alt="A mole with a cowboy hat and a magnifying glass" width="280">
 </p>
 
 <h1 align="center">portmole</h1>
@@ -38,15 +38,18 @@
 
 ## Install
 
-On Linux and macOS:
+Pick whichever you already use. All of them install the `mole` command:
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/install.sh | sh
-```
+| With  | Run                                                                                                |
+| ----- | -------------------------------------------------------------------------------------------------- |
+| curl  | `curl -fsSL https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/install.sh \| sh`      |
+| cargo | `cargo install --locked portmole`                                                                  |
+| pip   | `pip install portmole`, or `pipx install portmole`, or `uv tool install portmole`                  |
+| npm   | `npm install -g portmole-cli`                                                                      |
 
-This verifies the download's checksum and installs the `mole` command to
-`~/.local/bin`, without `sudo`. For Windows,
-building from source and other options, see [Installation](docs/installation.md).
+On npm, the name is `portmole-cli`: the package called `portmole` there is an unrelated project.
+[Installation](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/installation.md) has the
+details, including Windows, updating and uninstalling.
 
 ## Use
 
@@ -67,11 +70,18 @@ In the interactive view, press `x` to kill, `/` to filter and `?` for all keys.
 
 ## Documentation
 
-- [Installation](docs/installation.md): all install options, updating and uninstalling
-- [Usage](docs/usage.md): keys, commands, JSON output and exit codes
-- [Troubleshooting](docs/troubleshooting.md): missing processes, permissions, stubborn processes
-- [Development](docs/development.md): building, testing, code layout and releasing
+- [Installation](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/installation.md): all install options, updating and uninstalling
+- [Usage](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/usage.md): keys, commands, JSON output and exit codes
+- [Troubleshooting](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/troubleshooting.md): missing processes, permissions, stubborn processes
+- [Development](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/development.md): building, testing and code layout
+- [Releasing](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/releasing.md): publishing a new version everywhere
 
 ## Contributing
 
-Issues and pull requests are welcome. [Development](docs/development.md) explains how to get started.
+Issues and pull requests are welcome. [Development](https://github.com/Mr-Sunglasses/portmole/blob/master/docs/development.md) explains how to get started.
+
+## License
+
+Licensed under either the [MIT License](https://github.com/Mr-Sunglasses/portmole/blob/master/LICENSE-MIT)
+or the [Apache License 2.0](https://github.com/Mr-Sunglasses/portmole/blob/master/LICENSE-APACHE), at
+your option. Contributions are accepted under the same terms.

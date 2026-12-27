@@ -1,0 +1,24 @@
+{
+  "name": "portmole-cli",
+  "version": "0.0.0",
+  "description": "A tiny (and pretty) program for viewing + killing ports.",
+  "keywords": ["ports", "port", "kill", "process", "network", "tui", "cli"],
+  "license": "MIT OR Apache-2.0",
+  "author": "Kanishk Pachauri <itskanishkp.py@gmail.com>",
+  "homepage": "https://github.com/Mr-Sunglasses/portmole#readme",
+  "bugs": "https://github.com/Mr-Sunglasses/portmole/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mr-Sunglasses/portmole.git",
+    "directory": "npm"
+  },
+  "bin": {
+    "mole": "mole.js"
+  },
+  "files": ["bin", "mole.js", "LICENSE-*"],
+  "os": ["linux", "darwin", "win32"],
+  "cpu": ["x64", "arm64"],
+  "engines": {
+    "node": ">=18"
+  }
+}

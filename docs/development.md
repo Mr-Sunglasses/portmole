@@ -24,6 +24,8 @@ CI runs all of this on Linux, macOS and Windows.
 | `src/ui.rs`      | Drawing the interactive view                                   |
 | `tests/cli.rs`   | End-to-end tests with real sockets and processes               |
 | `install.sh`     | Install script, tested by `tests/install.sh`                   |
+| `npm/`           | npm package: a small launcher for the prebuilt binaries        |
+| `pyproject.toml` | pip package: the binary in a wheel, built by maturin           |
 
 [netstat2](https://crates.io/crates/netstat2) reads the socket table,
 [sysinfo](https://crates.io/crates/sysinfo) looks up and signals processes, and
@@ -38,16 +40,4 @@ CI runs all of this on Linux, macOS and Windows.
 - **`Enter` must not confirm a kill.** It also opens the dialog, so a double press would be enough
   to kill something.
 
-## Releasing
-
-1. Update `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and merge that.
-2. Tag the merged commit and push the tag:
-
-   ```sh
-   git tag v0.2.0
-   git push origin v0.2.0
-   ```
-
-The [release workflow](../.github/workflows/release.yml) then tests and builds every platform and
-publishes the binaries with their checksums. The install script picks up the new release
-immediately.
+See [Releasing](releasing.md) for how to publish a new version.
