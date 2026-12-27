@@ -130,15 +130,20 @@ fn kills_only_when_confirmed() {
     let output = portmole(&["kill", "--tcp", "--yes", &victim.port]);
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(stdout(&output).starts_with("Killed "));
-    assert!(!victim.is_running());
 }
 
+/// Once portmole says that a process is gone, it has to be. Being early is a
+/// matter of luck, so try repeatedly.
 #[test]
-fn force_kills() {
-    let mut victim = Victim::spawn();
-    let output = portmole(&["kill", "--tcp", "-fy", &victim.port]);
-    assert!(output.status.success(), "{}", stderr(&output));
-    assert!(!victim.is_running());
+fn waits_until_the_process_is_really_gone() {
+    for flags in ["-y", "-fy"] {
+        for round in 0..20 {
+            let mut victim = Victim::spawn();
+            let output = portmole(&["kill", "--tcp", flags, &victim.port]);
+            assert!(output.status.success(), "{}", stderr(&output));
+            assert!(!victim.is_running(), "kill {flags}, round {round}");
+        }
+    }
 }
 
 #[test]

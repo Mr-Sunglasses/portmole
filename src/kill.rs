@@ -86,13 +86,18 @@ impl Scanner {
             true,
             ProcessRefreshKind::nothing().without_tasks(),
         );
-        self.system.process(pid).is_some_and(|process| {
-            process.start_time() == target.start_time
-                && match process.status() {
-                    ProcessStatus::Zombie | ProcessStatus::Dead => has_live_threads(target.pid),
-                    _ => true,
-                }
-        })
+        match self.system.process(pid) {
+            Some(process) if process.start_time() != target.start_time => false,
+            Some(process)
+                if !matches!(
+                    process.status(),
+                    ProcessStatus::Zombie | ProcessStatus::Dead
+                ) =>
+            {
+                true
+            }
+            _ => is_exiting(target.pid),
+        }
     }
 
     /// Waits up to [`GRACE_PERIOD`]; returns whether the process is gone.
@@ -108,15 +113,41 @@ impl Scanner {
     }
 }
 
-/// On Linux, a process looks like a zombie as soon as its main thread is gone,
-/// but the remaining threads keep its ports open until they exit too.
+/// Whether a process that looks gone is in fact still shutting down, and may
+/// still hold its ports.
+///
+/// On Linux, a process counts as a zombie as soon as its main thread is gone,
+/// even if other threads are still running.
 #[cfg(target_os = "linux")]
-fn has_live_threads(pid: u32) -> bool {
+fn is_exiting(pid: u32) -> bool {
     std::fs::read_dir(format!("/proc/{pid}/task")).is_ok_and(|threads| threads.count() > 1)
 }
 
-#[cfg(not(target_os = "linux"))]
-fn has_live_threads(_pid: u32) -> bool {
+/// On macOS, regular lookups stop finding a process when it starts to exit.
+#[cfg(target_os = "macos")]
+fn is_exiting(pid: u32) -> bool {
+    /// Makes `proc_pidinfo` include processes that are exiting or zombies.
+    const INCLUDE_EXITING: u64 = 1;
+
+    let size = size_of::<libc::proc_bsdinfo>() as libc::c_int;
+    // SAFETY: `proc_bsdinfo` is plain data for which all zeros is valid, and
+    // `proc_pidinfo` writes at most `size` bytes to it.
+    let (written, info) = unsafe {
+        let mut info: libc::proc_bsdinfo = std::mem::zeroed();
+        let written = libc::proc_pidinfo(
+            pid as libc::c_int,
+            libc::PROC_PIDTBSDINFO,
+            INCLUDE_EXITING,
+            (&raw mut info).cast(),
+            size,
+        );
+        (written, info)
+    };
+    written == size && info.pbi_status != libc::SZOMB
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn is_exiting(_pid: u32) -> bool {
     false
 }
 
