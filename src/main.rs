@@ -1,6 +1,7 @@
 mod app;
 mod kill;
 mod list;
+mod logo;
 mod ports;
 mod ui;
 
@@ -38,6 +39,10 @@ struct Cli {
     /// Seconds between refreshes
     #[arg(short, long, default_value_t = 2, value_parser = clap::value_parser!(u64).range(1..=3600))]
     interval: u64,
+
+    /// Keep the mole still
+    #[arg(long)]
+    no_animation: bool,
 }
 
 #[derive(Subcommand)]
@@ -133,7 +138,11 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             let mut terminal = ratatui::try_init()?;
             let interval = Duration::from_secs(cli.interval);
-            let result = App::new(filter, protocol).run(&mut terminal, &mut scanner, interval);
+            let result = App::new(filter, protocol, !cli.no_animation).run(
+                &mut terminal,
+                &mut scanner,
+                interval,
+            );
             ratatui::restore();
             result.map(|()| ExitCode::SUCCESS)
         }

@@ -22,6 +22,7 @@ CI runs all of this on Linux, macOS and Windows.
 | `src/list.rs`    | Table and JSON output                                          |
 | `src/app.rs`     | State, keys and event loop of the interactive view             |
 | `src/ui.rs`      | Drawing the interactive view                                   |
+| `src/logo.rs`    | The animated mole                                              |
 | `tests/cli.rs`   | End-to-end tests with real sockets and processes               |
 | `install.sh`     | Install script, tested by `tests/install.sh`                   |
 | `npm/`           | npm package: a small launcher for the prebuilt binaries        |

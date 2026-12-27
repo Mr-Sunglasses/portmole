@@ -12,6 +12,7 @@ use crate::{
     app::{App, Level, Mode, Sort},
     kill::Target,
     list::{UNKNOWN, cells},
+    logo,
 };
 
 const HELP: [(&str, &str); 10] = [
@@ -27,48 +28,6 @@ const HELP: [(&str, &str); 10] = [
     ("q", "quit"),
 ];
 
-const HAT: Color = Color::Indexed(130);
-const FUR: Color = Color::Indexed(104);
-const SKIN: Color = Color::Indexed(211);
-const GLASS: Color = Color::Indexed(153);
-const DIRT: Color = Color::Indexed(173);
-
-/// The mole from `artwork/logo.png`: hat, magnifying glass and molehill.
-const LOGO: [&[(&str, Color)]; 7] = [
-    &[("        _____", HAT)],
-    &[("     __|_____|__", HAT)],
-    &[("    '-._______.-'", HAT)],
-    &[
-        (" .-.", GLASS),
-        ("  / ", FUR),
-        ("o   o", Color::Reset),
-        (" \\", FUR),
-    ],
-    &[
-        ("(   )", GLASS),
-        ("=", Color::Reset),
-        ("(  ", FUR),
-        ("(_)", SKIN),
-        ("  )", FUR),
-        ("=", Color::Reset),
-    ],
-    &[
-        (" '-'", GLASS),
-        ("\\", HAT),
-        ("  \\  ", FUR),
-        ("v", SKIN),
-        ("  /", FUR),
-    ],
-    &[
-        ("~~^~~", DIRT),
-        ("\\", HAT),
-        ("(\")", SKIN),
-        ("~~~", DIRT),
-        ("(\")", SKIN),
-        ("~^~~", DIRT),
-    ],
-];
-const LOGO_WIDTH: u16 = 19;
 /// Smaller terminals need the space for the ports.
 const MIN_SIZE_FOR_LOGO: (u16, u16) = (60, 22);
 
@@ -76,13 +35,14 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     let (min_width, min_height) = MIN_SIZE_FOR_LOGO;
     let show_logo = frame.area().width >= min_width && frame.area().height >= min_height;
     let [header, table, detail, footer] = Layout::vertical([
-        Constraint::Length(if show_logo { LOGO.len() as u16 } else { 0 }),
+        Constraint::Length(if show_logo { logo::HEIGHT } else { 0 }),
         Constraint::Min(4),
         Constraint::Length(1),
         Constraint::Length(1),
     ])
     .areas(frame.area());
 
+    app.logo_visible = show_logo;
     if show_logo {
         draw_header(frame, app, header);
     }
@@ -97,15 +57,13 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
 }
 
 fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
-    let [logo, _, about] = Layout::horizontal([
-        Constraint::Length(LOGO_WIDTH),
+    let [mole, _, about] = Layout::horizontal([
+        Constraint::Length(logo::WIDTH),
         Constraint::Length(3),
         Constraint::Min(0),
     ])
     .areas(area);
-    let lines = LOGO
-        .map(|line| Line::from_iter(line.iter().map(|&(text, color)| Span::from(text).fg(color))));
-    frame.render_widget(Text::from_iter(lines), logo);
+    frame.render_widget(logo::draw(app.mood(), app.animation_time()), mole);
 
     let exposed = app.count(|entry| entry.is_exposed());
     let about_lines = Text::from(vec![
@@ -375,10 +333,6 @@ mod tests {
 
     #[test]
     fn shows_the_logo_only_where_there_is_room() {
-        for line in LOGO {
-            let width: usize = line.iter().map(|(text, _)| text.len()).sum();
-            assert!(width <= LOGO_WIDTH as usize);
-        }
         let screen = render(&mut app(), 80, 24);
         assert!(screen.contains("(   )=(  (_)  )="), "{screen}");
         assert!(screen.contains("0 listening on the network, 3 local only"));
