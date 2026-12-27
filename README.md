@@ -13,6 +13,13 @@
 </p>
 
 ```
+        _____
+     __|_____|__
+    '-._______.-'     portmole 0.2.0
+ .-.  / o   o \       A tiny (and pretty) program for viewing + killing ports.
+(   )=(  (_)  )=
+ '-'\  \  v  /        2 listening on the network, 2 local only
+~~^~~\(")~~~(")~^~~
 ╭ Occupied Ports 4 ──────────────────────────────────────────── TCP+UDP · by port ╮
 │PORT▾  PROTO   ADDRESS    PID    PROCESS    USER   COMMAND                       │
 │3000   TCP     0.0.0.0    48213  node       mole   node server.js                │
@@ -37,22 +44,23 @@ On Linux and macOS:
 curl -fsSL https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/install.sh | sh
 ```
 
-This verifies the download's checksum and installs to `~/.local/bin`, without `sudo`. For Windows,
+This verifies the download's checksum and installs the `mole` command to
+`~/.local/bin`, without `sudo`. For Windows,
 building from source and other options, see [Installation](docs/installation.md).
 
 ## Use
 
 ```sh
-portmole                    # interactive view of all occupied ports
-portmole node               # the same, filtered to "node"
+mole                    # interactive view of all occupied ports
+mole node               # the same, filtered to "node"
 
-portmole list               # print a table
-portmole list 3000 8000-8100
-portmole list --tcp --json
+mole list               # print a table
+mole list 3000 8000-8100
+mole list --tcp --json
 
-portmole kill 3000          # ask whatever is on port 3000 to exit
-portmole kill 3000 --yes    # without confirmation
-portmole kill 3000 --force  # kill it immediately
+mole kill 3000          # ask whatever is on port 3000 to exit
+mole kill 3000 --yes    # without confirmation
+mole kill 3000 --force  # kill it immediately
 ```
 
 In the interactive view, press `x` to kill, `/` to filter and `?` for all keys.

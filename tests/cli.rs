@@ -9,8 +9,8 @@ use std::{
     time::Duration,
 };
 
-fn portmole(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_portmole"))
+fn mole(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_mole"))
         .args(args)
         .stdin(Stdio::null())
         .output()
@@ -79,7 +79,7 @@ impl Drop for Victim {
 fn lists_ports_as_json() {
     let tcp = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = tcp.local_addr().unwrap().port();
-    let output = portmole(&["list", "--tcp", "--json", &port.to_string()]);
+    let output = mole(&["list", "--tcp", "--json", &port.to_string()]);
     assert!(output.status.success());
 
     let entries: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -95,7 +95,7 @@ fn prints_a_plain_table_when_piped() {
     let udp = UdpSocket::bind("127.0.0.1:0").unwrap();
     let port = udp.local_addr().unwrap().port().to_string();
     for args in [&["list", "--udp", &port][..], &["--udp", &port]] {
-        let output = portmole(args);
+        let output = mole(args);
         assert!(output.status.success());
         let text = stdout(&output);
         assert!(text.starts_with("PORT") && text.contains(&port), "{text}");
@@ -109,11 +109,11 @@ fn free_ports_exit_with_failure() {
         let socket = TcpListener::bind("127.0.0.1:0").unwrap();
         socket.local_addr().unwrap().port().to_string()
     };
-    let output = portmole(&["list", "--tcp", "--json", &port]);
+    let output = mole(&["list", "--tcp", "--json", &port]);
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(stdout(&output).trim(), "[]");
 
-    let output = portmole(&["kill", "--tcp", "--yes", &port]);
+    let output = mole(&["kill", "--tcp", "--yes", &port]);
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr(&output).contains("Nothing is using port"));
 }
@@ -122,12 +122,12 @@ fn free_ports_exit_with_failure() {
 fn kills_only_when_confirmed() {
     let mut victim = Victim::spawn();
 
-    let output = portmole(&["kill", "--tcp", &victim.port]);
+    let output = mole(&["kill", "--tcp", &victim.port]);
     assert!(!output.status.success());
     assert!(stderr(&output).contains("--yes"));
     assert!(victim.is_running());
 
-    let output = portmole(&["kill", "--tcp", "--yes", &victim.port]);
+    let output = mole(&["kill", "--tcp", "--yes", &victim.port]);
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(stdout(&output).starts_with("Killed "));
 }
@@ -139,7 +139,7 @@ fn waits_until_the_process_is_really_gone() {
     for flags in ["-y", "-fy"] {
         for round in 0..20 {
             let mut victim = Victim::spawn();
-            let output = portmole(&["kill", "--tcp", flags, &victim.port]);
+            let output = mole(&["kill", "--tcp", flags, &victim.port]);
             assert!(output.status.success(), "{}", stderr(&output));
             assert!(!victim.is_running(), "kill {flags}, round {round}");
         }
@@ -149,6 +149,6 @@ fn waits_until_the_process_is_really_gone() {
 #[test]
 fn rejects_bad_ports() {
     for port in ["0", "70000", "http", "20-10"] {
-        assert_eq!(portmole(&["list", port]).status.code(), Some(2), "{port}");
+        assert_eq!(mole(&["list", port]).status.code(), Some(2), "{port}");
     }
 }

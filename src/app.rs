@@ -218,6 +218,11 @@ impl App {
         self.entries.len()
     }
 
+    /// Counts all ports, whether or not the filter shows them.
+    pub fn count(&self, predicate: impl Fn(&PortEntry) -> bool) -> usize {
+        self.entries.iter().filter(|entry| predicate(entry)).count()
+    }
+
     /// Reapplies filter and sort, keeping the same port selected if it is
     /// still there.
     fn update_visible(&mut self) {
@@ -345,7 +350,7 @@ impl App {
             None => {
                 let owner = entry.user.as_deref().unwrap_or("another user");
                 let text = format!(
-                    "Port {} belongs to {owner}, run portmole with elevated privileges to kill it",
+                    "Port {} belongs to {owner}, run mole with elevated privileges to kill it",
                     entry.port
                 );
                 self.set_status(Level::Error, text);

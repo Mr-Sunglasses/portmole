@@ -7,7 +7,7 @@ curl -fsSL https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/insta
 ```
 
 The script downloads the latest [release](https://github.com/Mr-Sunglasses/portmole/releases) for
-your system, checks it against the release's SHA-256 checksums and copies the binary to
+your system, checks it against the release's SHA-256 checksums and copies the `mole` command to
 `~/.local/bin`. It never uses `sudo`. If that directory is not in your `PATH`, it tells you what to
 add to your shell profile.
 
@@ -35,11 +35,14 @@ less install.sh
 sh install.sh
 ```
 
+Other programs are called `mole` too. The script never replaces one of those, and warns you if
+another one comes first in your `PATH`.
+
 ## Windows
 
 Download `portmole-x86_64-pc-windows-msvc.zip` from the
 [releases page](https://github.com/Mr-Sunglasses/portmole/releases), unpack it and put
-`portmole.exe` in a directory that is in your `PATH`.
+`mole.exe` in a directory that is in your `PATH`.
 
 ## From source
 
@@ -60,6 +63,6 @@ Run the install script again, or repeat the `cargo install` command.
 portmole is a single file and stores nothing else:
 
 ```sh
-rm ~/.local/bin/portmole     # install script
+rm ~/.local/bin/mole     # install script
 cargo uninstall portmole     # cargo
 ```

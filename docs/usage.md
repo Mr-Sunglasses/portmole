@@ -1,16 +1,16 @@
 # Usage
 
-`portmole --help` and `portmole <command> --help` list every option.
+`mole --help` and `mole <command> --help` list every option.
 
 ## Interactive view
 
 ```sh
-portmole [FILTER]... [--tcp | --udp] [--interval SECONDS]
+mole [FILTER]... [--tcp | --udp] [--interval SECONDS]
 ```
 
 Shows all listening TCP ports and bound UDP ports, and refreshes every 2 seconds unless
 `--interval` says otherwise. When the output is not a terminal, it prints a table and exits, like
-`portmole list`.
+`mole list`.
 
 | Key                     | Action                                |
 | ----------------------- | ------------------------------------- |
@@ -33,10 +33,12 @@ With several words, all of them have to match: `node 3000`.
 An address in green can only be reached from your own machine. One in yellow listens on the network,
 although a firewall may still block it.
 
-## `portmole list`
+The mole at the top needs a terminal of at least 60×22; in smaller ones, the ports get its space.
+
+## `mole list`
 
 ```sh
-portmole list [PORT]... [--tcp | --udp] [--json]
+mole list [PORT]... [--tcp | --udp] [--json]
 ```
 
 Prints a table of the given ports, or of all ports. Ports can be ranges such as `8000-8100`.
@@ -62,10 +64,10 @@ Prints a table of the given ports, or of all ports. Ports can be ranges such as 
 [Troubleshooting](troubleshooting.md#a-port-shows-no-process). A port held by several processes, or
 on several addresses, appears once for each.
 
-## `portmole kill`
+## `mole kill`
 
 ```sh
-portmole kill PORT... [--tcp | --udp] [--force] [--yes]
+mole kill PORT... [--tcp | --udp] [--force] [--yes]
 ```
 
 Asks the processes on the given ports to exit (`SIGTERM`) and waits up to 3 seconds for them to do
@@ -91,17 +93,17 @@ portmole never kills PID 1. It holds ports on behalf of services, so stop the se
 Free a port before starting a server, whether or not it is in use:
 
 ```sh
-portmole kill 3000 --tcp --yes || true
+mole kill 3000 --tcp --yes || true
 ```
 
 Wait until a server is up:
 
 ```sh
-until portmole list 5432 --tcp >/dev/null 2>&1; do sleep 1; done
+until mole list 5432 --tcp >/dev/null 2>&1; do sleep 1; done
 ```
 
 Show everything that listens on the network rather than just locally:
 
 ```sh
-portmole list --json | jq '.[] | select(.address == "0.0.0.0" or .address == "::")'
+mole list --json | jq '.[] | select(.address == "0.0.0.0" or .address == "::")'
 ```

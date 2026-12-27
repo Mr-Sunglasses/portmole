@@ -37,7 +37,7 @@ jobs:
       - run: cargo test --locked
       - name: Test the installer
         if: runner.os != 'Windows'
-        run: tests/install.sh target/debug/portmole
+        run: tests/install.sh target/debug/mole
 
   # The oldest Rust version promised in Cargo.toml.
   msrv:

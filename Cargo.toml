@@ -11,6 +11,10 @@ keywords = ["ports", "network", "process", "kill", "tui"]
 categories = ["command-line-utilities", "network-programming"]
 exclude = [".github/", "artwork/", "docs/", "install.sh", "tests/install.sh"]
 
+[[bin]]
+name = "mole"
+path = "src/main.rs"
+
 [dependencies]
 anstream = "1.0.1"
 anstyle = "1.0.15"

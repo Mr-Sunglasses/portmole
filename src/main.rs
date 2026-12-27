@@ -24,7 +24,7 @@ use crate::{
 ///
 /// Without a command, opens an interactive view of all occupied ports.
 #[derive(Parser)]
-#[command(version, args_conflicts_with_subcommands = true)]
+#[command(version, bin_name = "mole", args_conflicts_with_subcommands = true)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
@@ -99,7 +99,7 @@ fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(code) => code,
         Err(error) => {
-            eprintln!("portmole: {error:#}");
+            eprintln!("mole: {error:#}");
             ExitCode::FAILURE
         }
     }

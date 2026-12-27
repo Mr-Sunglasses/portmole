@@ -25,7 +25,7 @@ pub fn print_json(entries: &[PortEntry]) -> Result<()> {
 }
 
 /// Writes to stdout, dropping colors when it is not a terminal and treating a
-/// closed pipe (`portmole list | head`) as success.
+/// closed pipe (`mole list | head`) as success.
 fn print(text: &str) -> Result<()> {
     let mut stdout = anstream::stdout().lock();
     match stdout

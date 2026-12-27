@@ -46,9 +46,9 @@ jobs:
         run: |
           mkdir dist
           if [ "$RUNNER_OS" = Windows ]; then
-            7z a "dist/portmole-$TARGET.zip" "./target/$TARGET/release/portmole.exe"
+            7z a "dist/portmole-$TARGET.zip" "./target/$TARGET/release/mole.exe"
           else
-            tar -czf "dist/portmole-$TARGET.tar.gz" -C "target/$TARGET/release" portmole
+            tar -czf "dist/portmole-$TARGET.tar.gz" -C "target/$TARGET/release" mole
           fi
       - uses: actions/upload-artifact@v7
         with:

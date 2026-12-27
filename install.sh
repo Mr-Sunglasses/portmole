@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs portmole from a prebuilt release:
+# Installs portmole, which provides the `mole` command, from a prebuilt release:
 #
 #   curl -fsSL https://raw.githubusercontent.com/Mr-Sunglasses/portmole/master/install.sh | sh
 #
@@ -93,22 +93,31 @@ main() {
     [ "$expected" = "$actual" ] ||
         fail "checksum mismatch, nothing was installed (expected $expected, got $actual)"
 
-    tar -xzf "$tmp/$archive" -C "$tmp" portmole
-    chmod 755 "$tmp/portmole"
-    "$tmp/portmole" --version >/dev/null || fail "the downloaded binary does not run on this system"
+    tar -xzf "$tmp/$archive" -C "$tmp" mole
+    chmod 755 "$tmp/mole"
+    "$tmp/mole" --version >/dev/null || fail "the downloaded binary does not run on this system"
+
+    # Other programs are called mole too, so only ever replace our own.
+    if [ -e "$install_dir/mole" ] && ! grep -q portmole "$install_dir/mole"; then
+        fail "$install_dir/mole is a different program, set PORTMOLE_INSTALL_DIR to choose another directory"
+    fi
 
     mkdir -p "$install_dir" || fail "could not create $install_dir"
-    # Copy next to the destination, then rename, so that a running portmole can
+    # Copy next to the destination, then rename, so that a running mole can
     # be replaced and an interrupted install never leaves half a binary.
-    staged="$install_dir/.portmole.$$"
-    if ! cp "$tmp/portmole" "$staged" || ! mv -f "$staged" "$install_dir/portmole"; then
+    staged="$install_dir/.mole.$$"
+    if ! cp "$tmp/mole" "$staged" || ! mv -f "$staged" "$install_dir/mole"; then
         rm -f "$staged"
         fail "could not write to $install_dir, set PORTMOLE_INSTALL_DIR to choose another directory"
     fi
-    say "installed $("$install_dir/portmole" --version) to $install_dir/portmole"
+    say "installed $("$install_dir/mole" --version) to $install_dir/mole"
 
     case ":$PATH:" in
-        *":$install_dir:"*) ;;
+        *":$install_dir:"*)
+            found=$(command -v mole || true)
+            [ "$found" = "$install_dir/mole" ] ||
+                say "warning: \`mole\` runs $found instead, because it comes first in your PATH"
+            ;;
         *) say "$install_dir is not in your PATH, add this to your shell profile:
     export PATH=\"$install_dir:\$PATH\"" ;;
     esac

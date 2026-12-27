@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests install.sh against a fake release: tests/install.sh PATH_TO_PORTMOLE
+# Tests install.sh against a fake release: tests/install.sh PATH_TO_MOLE
 set -eu
 
 binary=$1
@@ -22,8 +22,8 @@ sum() {
 }
 
 mkdir "$tmp/release"
-cp "$binary" "$tmp/portmole"
-tar -czf "$tmp/release/$archive" -C "$tmp" portmole
+cp "$binary" "$tmp/mole"
+tar -czf "$tmp/release/$archive" -C "$tmp" mole
 (cd "$tmp/release" && sum "$archive" >SHA256SUMS)
 
 export PORTMOLE_BASE_URL="file://$tmp/release"
@@ -32,8 +32,21 @@ export PORTMOLE_INSTALL_DIR="$tmp/a dir/bin"
 echo "--- installs, and installs again over itself"
 sh "$installer"
 sh "$installer"
-"$PORTMOLE_INSTALL_DIR/portmole" --version
-[ "$(ls -A "$PORTMOLE_INSTALL_DIR")" = portmole ]
+"$PORTMOLE_INSTALL_DIR/mole" --version
+[ "$(ls -A "$PORTMOLE_INSTALL_DIR")" = mole ]
+
+echo "--- warns when another mole comes first in PATH"
+mkdir "$tmp/other"
+printf '#!/bin/sh\n' >"$tmp/other/mole"
+chmod +x "$tmp/other/mole"
+PATH="$tmp/other:$PORTMOLE_INSTALL_DIR:$PATH" sh "$installer" | grep "runs $tmp/other/mole instead"
+
+echo "--- does not replace a different mole"
+if PORTMOLE_INSTALL_DIR="$tmp/other" sh "$installer"; then
+    echo "replaced a different program" >&2
+    exit 1
+fi
+[ "$(cat "$tmp/other/mole")" = '#!/bin/sh' ]
 
 echo "--- rejects a tampered download"
 export PORTMOLE_INSTALL_DIR="$tmp/tampered"

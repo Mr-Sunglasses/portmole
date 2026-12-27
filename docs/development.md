@@ -7,7 +7,7 @@ cargo run                                   # interactive view
 cargo run -- list --json                    # any other command
 cargo test                                  # unit and end-to-end tests
 cargo fmt && cargo clippy --all-targets     # format and lint
-tests/install.sh target/debug/portmole      # test the install script
+tests/install.sh target/debug/mole      # test the install script
 ```
 
 CI runs all of this on Linux, macOS and Windows.
