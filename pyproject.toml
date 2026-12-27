@@ -1,28 +1,25 @@
+# Packages the mole binary for pip. There is no Python code.
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
 [project]
 name = "portmole"
-version = "0.1.0"
-description = "A tiny (and pretty) program for viewing + killing ports."
-authors = [
-    {name = "Kanishk Pachauri", email = "itskanishkp.py@gmail.com"},
+# The version, description, license and author come from Cargo.toml.
+dynamic = ["version", "description", "license", "authors", "readme", "keywords"]
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Programming Language :: Rust",
+    "Topic :: System :: Networking :: Monitoring",
+    "Topic :: Utilities",
 ]
-dependencies = [
-    "InquirerPy>=0.3.4",
-    "rich>=13.8.1",
-]
-requires-python = ">=3.10"
-readme = "README.md"
-license = {text = "1"}
 
-[build-system]
-requires = ["pdm-backend"]
-build-backend = "pdm.backend"
+[project.urls]
+Repository = "https://github.com/Mr-Sunglasses/portmole"
+Issues = "https://github.com/Mr-Sunglasses/portmole/issues"
 
-[tool.pdm.dev-dependencies]
-dev = [
-    "textual-dev>=1.2.1",
-]
-lint = [
-    "pre-commit>=3.6.0",
-    "black>=23.12.0",
-    "ruff>=0.1.8",
-]
+[tool.maturin]
+bindings = "bin"
+strip = true
